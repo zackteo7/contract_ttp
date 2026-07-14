@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Talent People — Candidate Details Form</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+
+  .site-header {
+    background: #141e2b;
+    padding: 28px 32px 24px;
+    border-bottom: 4px solid #2354c6;
+  }
+  .site-header .brand { display: flex; align-items: center; gap: 14px; }
+  .logo-mark {
+    width: 44px; height: 44px; background: #2354c6; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .logo-mark svg { width: 26px; height: 26px; }
+  .brand-text h1 { color: #fff; font-size: 22px; font-weight: 700; letter-spacing: .04em; line-height: 1; }
+  .brand-text p { color: #f6eddb; font-size: 12px; letter-spacing: .06em; margin-top: 4px; opacity: .8; }
+
+  .intro-band { background: #2354c6; padding: 18px 32px; }
+  .intro-band p { color: #fff; font-size: 14px; line-height: 1.6; max-width: 680px; }
+  .intro-band p strong { color: #f6eddb; }
+
+  .progress-bar {
+    background: #fff; border-bottom: 1px solid #e2e6ea;
+    padding: 0 32px; display: flex; overflow-x: auto;
+  }
+  .step {
+    padding: 14px 20px 12px; font-size: 12px; font-weight: 600;
+    letter-spacing: .05em; color: #9aa5b4; border-bottom: 3px solid transparent;
+    white-space: nowrap; cursor: pointer; transition: all .2s; text-transform: uppercase;
+  }
+  .step.active { color: #2354c6; border-bottom-color: #2354c6; }
+  .step.done { color: #27ae60; border-bottom-color: #27ae60; }
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 50%; background: #c9d0d8;
+    color: #fff; font-size: 11px; margin-right: 7px;
+  }
+  .step.active .step-num { background: #2354c6; }
+  .step.done .step-num { background: #27ae60; }
+
+  .form-wrap { max-width: 720px; margin: 32px auto 60px; padding: 0 16px; }
+
+  .panel {
+    background: #fff; border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    margin-bottom: 24px; overflow: hidden; display: none;
+  }
+  .panel.active { display: block; }
+
+  .panel-header {
+    background: #f6eddb; border-left: 5px solid #2354c6; padding: 18px 24px 16px;
+  }
+  .panel-header .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    color: #2354c6; text-transform: uppercase; margin-bottom: 4px;
+  }
+  .panel-header h2 { font-size: 19px; font-weight: 700; color: #141e2b; line-height: 1.2; }
+  .panel-header p { font-size: 13px; color: #5a6475; margin-top: 6px; line-height: 1.5; }
+
+  .panel-body { padding: 28px 24px; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
+  .field-row.full { grid-template-columns: 1fr; }
+  @media (max-width: 520px) { .field-row { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; }
+
+  label {
+    font-size: 12px; font-weight: 700; letter-spacing: .04em;
+    color: #141e2b; text-transform: uppercase; margin-bottom: 7px;
+  }
+  label .req { color: #e74c3c; margin-left: 3px; }
+  label .hint { font-size: 11px; font-weight: 400; color: #7a8595; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+
+  input[type="text"], input[type="email"], input[type="tel"],
+  input[type="date"], select, textarea {
+    width: 100%; padding: 11px 14px; border: 1.5px solid #d0d7e0;
+    border-radius: 7px; font-size: 14px; color: #141e2b; background: #fff;
+    transition: border-color .15s, box-shadow .15s; font-family: inherit;
+    appearance: none; -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: #2354c6; box-shadow: 0 0 0 3px rgba(35,84,198,.12);
+  }
+  input.error, select.error, textarea.error { border-color: #e74c3c; }
+  textarea { resize: vertical; min-height: 80px; }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23141e2b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    padding-right: 36px; cursor: pointer;
+  }
+
+  .declaration-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 18px 20px; border: 1.5px solid #e0e6ed; border-radius: 8px;
+    margin-bottom: 16px; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .declaration-item:hover { border-color: #2354c6; background: #f8f9fd; }
+  .declaration-item input[type="checkbox"] {
+    width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; cursor: pointer; accent-color: #2354c6;
+  }
+  .declaration-item .decl-text strong { display: block; font-size: 14px; color: #141e2b; margin-bottom: 4px; }
+  .declaration-item .decl-text p { font-size: 13px; color: #5a6475; line-height: 1.5; }
+
+  .nav-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px; padding-top: 24px; border-top: 1px solid #edf0f3;
+  }
+
+  .btn {
+    padding: 12px 28px; border-radius: 7px; font-size: 14px; font-weight: 700;
+    cursor: pointer; border: none; letter-spacing: .02em; transition: all .15s;
+  }
+  .btn-primary { background: #2354c6; color: #fff; }
+  .btn-primary:hover { background: #1a3fa0; transform: translateY(-1px); }
+  .btn-secondary { background: transparent; color: #5a6475; border: 1.5px solid #d0d7e0; }
+  .btn-secondary:hover { border-color: #141e2b; color: #141e2b; }
+  .btn-submit { background: #141e2b; color: #f6eddb; padding: 14px 36px; font-size: 15px; }
+  .btn-submit:hover:not(:disabled) { background: #0d1520; transform: translateY(-1px); }
+  .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+  @media (max-width: 520px) { .summary-grid { grid-template-columns: 1fr; } }
+  .summary-item { background: #f8f9fd; border-radius: 7px; padding: 14px 16px; }
+  .summary-item .s-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #7a8595; margin-bottom: 4px; }
+  .summary-item .s-value { font-size: 14px; color: #141e2b; font-weight: 500; word-break: break-word; }
+
+  .sub-section-label {
+    font-size: 13px; font-weight: 700; color: #141e2b;
+    text-transform: uppercase; letter-spacing: .06em; margin: 20px 0 12px;
+  }
+  .sub-section-label:first-child { margin-top: 0; }
+
+  .success-panel {
+    display: none; text-align: center; padding: 60px 32px;
+    background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,.07);
+  }
+  .success-panel.active { display: block; }
+  .success-icon {
+    width: 72px; height: 72px; border-radius: 50%; background: #e8f5e9;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;
+  }
+  .success-icon svg { width: 36px; height: 36px; }
+  .success-panel h2 { font-size: 22px; color: #141e2b; margin-bottom: 10px; }
+  .success-panel p { font-size: 14px; color: #5a6475; line-height: 1.6; max-width: 420px; margin: 0 auto; }
+
+  .error-panel {
+    display: none; text-align: center; padding: 40px 32px;
+    background: #fff4f4; border-radius: 10px; border: 1.5px solid #f5c6c6;
+    margin-bottom: 16px;
+  }
+  .error-panel.active { display: block; }
+  .error-panel p { font-size: 14px; color: #c0392b; line-height: 1.6; }
+
+  .form-footer { text-align: center; font-size: 12px; color: #9aa5b4; margin-top: 16px; line-height: 1.6; }
+
+  .field-note { font-size: 12px; color: #7a8595; margin-top: 5px; line-height: 1.4; }
+  .error-msg { font-size: 12px; color: #e74c3c; margin-top: 5px; display: none; }
+
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(246,237,219,.4); border-top-color: #f6eddb;
+    border-radius: 50%; animation: spin .7s linear infinite; margin-right: 8px;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="brand">
+    <div class="logo-mark">
+      <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="3" width="8" height="20" rx="2" fill="white"/>
+        <rect x="15" y="3" width="8" height="10" rx="2" fill="white" opacity="0.7"/>
+        <rect x="15" y="17" width="8" height="6" rx="2" fill="white" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>THE TALENT PEOPLE</h1>
+      <p>EA LICENSE NO. 24C2589 &nbsp;·&nbsp; TALENT, ON DEMAND</p>
+    </div>
+  </div>
+</header>
+
+<div class="intro-band">
+  <p>Welcome. We need a few details to prepare your <strong>Employment Agreement</strong>. This form takes about 3 minutes to complete. All information is collected securely under the <strong>Personal Data Protection Act (PDPA)</strong>.</p>
+</div>
+
+<div class="progress-bar" id="progressBar">
+  <div class="step active" id="step-0"><span class="step-num">1</span>Personal</div>
+  <div class="step" id="step-1"><span class="step-num">2</span>Banking</div>
+  <div class="step" id="step-2"><span class="step-num">3</span>Emergency</div>
+  <div class="step" id="step-3"><span class="step-num">4</span>Declaration</div>
+  <div class="step" id="step-4"><span class="step-num">5</span>Review</div>
+</div>
+
+<div class="form-wrap">
+
+  <!-- PANEL 0: PERSONAL -->
+  <div class="panel active" id="panel-0">
+    <div class="panel-header">
+      <div class="section-label">Section 1 of 4</div>
+      <h2>Personal Details</h2>
+      <p>Please provide your details exactly as they appear on your NRIC or identification document.</p>
+    </div>
+    <div class="panel-body">
+      <div class="field-row full">
+        <div class="field">
+          <label for="fullName">Full Legal Name <span class="req">*</span><span class="hint">As per NRIC/FIN/Passport</span></label>
+          <input type="text" id="fullName" placeholder="e.g. TAN AH KOW" autocomplete="name"/>
+          <div class="error-msg" id="err-fullName">Please enter your full legal name.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="nric">NRIC / FIN / Passport No. <span class="req">*</span></label>
+          <input type="text" id="nric" placeholder="e.g. S1234567A" autocomplete="off"/>
+          <div class="error-msg" id="err-nric">Please enter your NRIC/FIN/Passport number.</div>
+        </div>
+        <div class="field">
+          <label for="dob">Date of Birth <span class="req">*</span></label>
+          <input type="date" id="dob"/>
+          <div class="error-msg" id="err-dob">Please enter your date of birth.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="nationality">Nationality <span class="req">*</span></label>
+          <select id="nationality">
+            <option value="">Select nationality</option>
+            <option>Singaporean</option>
+            <option>Singapore Permanent Resident (PR)</option>
+            <option>Malaysian</option>
+            <option>Other</option>
+          </select>
+          <div class="error-msg" id="err-nationality">Please select your nationality.</div>
+        </div>
+        <div class="field">
+          <label for="mobile">Mobile Number <span class="req">*</span></label>
+          <input type="tel" id="mobile" placeholder="e.g. 9123 4567" autocomplete="tel"/>
+          <div class="error-msg" id="err-mobile">Please enter your mobile number.</div>
+        </div>
+      </div>
+      <div class="field-row full">
+        <div class="field">
+          <label for="email">Personal Email Address <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="e.g. yourname@gmail.com" autocomplete="email"/>
+          <div class="error-msg" id="err-email">Please enter a valid email address.</div>
+        </div>
+      </div>
+      <div class="field-row full">
+        <div class="field">
+          <label for="address">Home Address <span class="req">*</span><span class="hint">Include unit number and postal code</span></label>
+          <textarea id="address" rows="3" placeholder="e.g. Blk 123 Ang Mo Kio Avenue 6, #04-56, Singapore 560123"></textarea>
+          <div class="error-msg" id="err-address">Please enter your home address.</div>
+        </div>
+      </div>
+      <div class="nav-row">
+        <span></span>
+        <button class="btn btn-primary" onclick="next(0)">Continue &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 1: BANKING -->
+  <div class="panel" id="panel-1">
+    <div class="panel-header">
+      <div class="section-label">Section 2 of 4</div>
+      <h2>Banking Details</h2>
+      <p>Your salary will be paid by bank transfer on the 28th of each month. The account must be in your name.</p>
+    </div>
+    <div class="panel-body">
+      <div class="field-row full">
+        <div class="field">
+          <label for="bankName">Bank Name <span class="req">*</span></label>
+          <select id="bankName">
+            <option value="">Select bank</option>
+            <option>DBS / POSB</option>
+            <option>OCBC</option>
+            <option>UOB</option>
+            <option>Standard Chartered</option>
+            <option>Maybank</option>
+            <option>CIMB</option>
+            <option>Citibank</option>
+            <option>HSBC</option>
+            <option>Other</option>
+          </select>
+          <div class="error-msg" id="err-bankName">Please select your bank.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bankAccount">Bank Account Number <span class="req">*</span></label>
+          <input type="text" id="bankAccount" placeholder="e.g. 1234567890" autocomplete="off"/>
+          <div class="field-note">Digits only, no dashes or spaces needed.</div>
+          <div class="error-msg" id="err-bankAccount">Please enter your bank account number.</div>
+        </div>
+        <div class="field">
+          <label for="accountName">Account Holder Name <span class="req">*</span></label>
+          <input type="text" id="accountName" placeholder="Name as registered with bank"/>
+          <div class="field-note">Must match your bank records exactly.</div>
+          <div class="error-msg" id="err-accountName">Please enter the account holder name.</div>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="prev(1)">&larr; Back</button>
+        <button class="btn btn-primary" onclick="next(1)">Continue &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 2: EMERGENCY -->
+  <div class="panel" id="panel-2">
+    <div class="panel-header">
+      <div class="section-label">Section 3 of 4</div>
+      <h2>Emergency Contact</h2>
+      <p>Please provide someone we can reach in the event of a workplace emergency.</p>
+    </div>
+    <div class="panel-body">
+      <div class="field-row">
+        <div class="field">
+          <label for="ecName">Contact Name <span class="req">*</span></label>
+          <input type="text" id="ecName" placeholder="Full name"/>
+          <div class="error-msg" id="err-ecName">Please enter the emergency contact's name.</div>
+        </div>
+        <div class="field">
+          <label for="ecRelation">Relationship <span class="req">*</span></label>
+          <select id="ecRelation">
+            <option value="">Select relationship</option>
+            <option>Spouse</option>
+            <option>Parent</option>
+            <option>Sibling</option>
+            <option>Child</option>
+            <option>Friend</option>
+            <option>Other</option>
+          </select>
+          <div class="error-msg" id="err-ecRelation">Please select the relationship.</div>
+        </div>
+      </div>
+      <div class="field-row full">
+        <div class="field">
+          <label for="ecPhone">Contact Number <span class="req">*</span></label>
+          <input type="tel" id="ecPhone" placeholder="e.g. 9123 4567"/>
+          <div class="error-msg" id="err-ecPhone">Please enter the emergency contact number.</div>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="prev(2)">&larr; Back</button>
+        <button class="btn btn-primary" onclick="next(2)">Continue &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 3: DECLARATION -->
+  <div class="panel" id="panel-3">
+    <div class="panel-header">
+      <div class="section-label">Section 4 of 4</div>
+      <h2>Declaration</h2>
+      <p>Please read and confirm both declarations before reviewing your submission.</p>
+    </div>
+    <div class="panel-body">
+      <label class="declaration-item" for="declAccuracy">
+        <input type="checkbox" id="declAccuracy"/>
+        <div class="decl-text">
+          <strong>Accuracy of Information</strong>
+          <p>I confirm that all information provided is accurate and complete. I understand that providing false or misleading information may result in termination of employment.</p>
+        </div>
+      </label>
+      <label class="declaration-item" for="declPDPA">
+        <input type="checkbox" id="declPDPA"/>
+        <div class="decl-text">
+          <strong>PDPA Consent</strong>
+          <p>I consent to The Talent People Pte Ltd collecting, using, and disclosing my personal data for employment, payroll, client deployment, and regulatory compliance purposes under the Personal Data Protection Act (PDPA).</p>
+        </div>
+      </label>
+      <div class="error-msg" id="err-decl" style="margin-top:-8px; margin-bottom:16px;">Please confirm both declarations before continuing.</div>
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="prev(3)">&larr; Back</button>
+        <button class="btn btn-primary" onclick="next(3)">Review Submission &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 4: REVIEW -->
+  <div class="panel" id="panel-4">
+    <div class="panel-header">
+      <div class="section-label">Review</div>
+      <h2>Check Your Details</h2>
+      <p>Please review everything below before submitting. Use the Back button to make corrections.</p>
+    </div>
+    <div class="panel-body">
+      <p class="sub-section-label">Personal</p>
+      <div class="summary-grid" id="summary-personal"></div>
+      <p class="sub-section-label">Banking</p>
+      <div class="summary-grid" id="summary-banking"></div>
+      <p class="sub-section-label">Emergency Contact</p>
+      <div class="summary-grid" id="summary-emergency"></div>
+      <p class="sub-section-label">Declarations</p>
+      <div class="summary-grid" id="summary-decl"></div>
+
+      <div class="error-panel" id="submit-error">
+        <p>Something went wrong. Please try again or contact us at <strong>zack@thetalentpeople.co</strong></p>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="prev(4)">&larr; Back</button>
+        <button class="btn btn-submit" id="submitBtn" onclick="submitForm()">Submit to The Talent People &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-panel" id="success-panel">
+    <div class="success-icon">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="18" r="16" stroke="#27ae60" stroke-width="2.5"/>
+        <path d="M11 18.5l5 5 9-10" stroke="#27ae60" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>Details Submitted</h2>
+    <p>Thank you. Your employment details have been received by The Talent People. We will be in touch shortly with your Employment Agreement for signing.</p>
+    <p style="margin-top:16px; font-size:13px; color:#9aa5b4;">If you do not receive a response within 2 business days, contact us at <strong>zack@thetalentpeople.co</strong></p>
+  </div>
+
+  <p class="form-footer">
+    The Talent People Pte Ltd &nbsp;·&nbsp; EA License No. 24C2589 &nbsp;·&nbsp; 75 High Street, Singapore 179435<br>
+    Personal data collected is governed by the Singapore Personal Data Protection Act (PDPA).
+  </p>
+</div>
+
+<script>
+  const FORMSPREE = 'https://formspree.io/f/mwvgkdej';
+  let currentPanel = 0;
+
+  function showPanel(n) {
+    document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === n));
+    document.querySelectorAll('.step').forEach((s, i) => {
+      s.classList.remove('active', 'done');
+      if (i === n) s.classList.add('active');
+      else if (i < n) s.classList.add('done');
+      s.querySelector('.step-num').style.background = i === n ? '#2354c6' : i < n ? '#27ae60' : '#c9d0d8';
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    currentPanel = n;
+  }
+
+  function prev(n) { showPanel(n - 1); }
+
+  const RULES = {
+    0: [
+      { id: 'fullName',    err: 'err-fullName',    check: v => v.trim().length > 1 },
+      { id: 'nric',        err: 'err-nric',        check: v => v.trim().length > 5 },
+      { id: 'dob',         err: 'err-dob',         check: v => v !== '' },
+      { id: 'nationality', err: 'err-nationality', check: v => v !== '' },
+      { id: 'mobile',      err: 'err-mobile',      check: v => v.trim().length > 6 },
+      { id: 'email',       err: 'err-email',       check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+      { id: 'address',     err: 'err-address',     check: v => v.trim().length > 10 },
+    ],
+    1: [
+      { id: 'bankName',    err: 'err-bankName',    check: v => v !== '' },
+      { id: 'bankAccount', err: 'err-bankAccount', check: v => v.trim().length > 4 },
+      { id: 'accountName', err: 'err-accountName', check: v => v.trim().length > 1 },
+    ],
+    2: [
+      { id: 'ecName',     err: 'err-ecName',     check: v => v.trim().length > 1 },
+      { id: 'ecRelation', err: 'err-ecRelation', check: v => v !== '' },
+      { id: 'ecPhone',    err: 'err-ecPhone',    check: v => v.trim().length > 6 },
+    ],
+  };
+
+  function validate(panelIndex) {
+    if (panelIndex === 3) {
+      const ok = document.getElementById('declAccuracy').checked && document.getElementById('declPDPA').checked;
+      document.getElementById('err-decl').style.display = ok ? 'none' : 'block';
+      return ok;
+    }
+    let valid = true;
+    (RULES[panelIndex] || []).forEach(r => {
+      const el = document.getElementById(r.id);
+      const ok = r.check(el.value);
+      el.classList.toggle('error', !ok);
+      document.getElementById(r.err).style.display = ok ? 'none' : 'block';
+      if (!ok) valid = false;
+    });
+    return valid;
+  }
+
+  function next(n) {
+    if (!validate(n)) return;
+    if (n === 3) buildSummary();
+    showPanel(n + 1);
+  }
+
+  function g(id) { return document.getElementById(id)?.value?.trim() || ''; }
+
+  function si(label, value) {
+    return `<div class="summary-item"><div class="s-label">${label}</div><div class="s-value">${value || '—'}</div></div>`;
+  }
+
+  function buildSummary() {
+    const dob = g('dob') ? new Date(g('dob')).toLocaleDateString('en-SG', { day:'2-digit', month:'short', year:'numeric' }) : '';
+    document.getElementById('summary-personal').innerHTML =
+      si('Full Legal Name', g('fullName')) +
+      si('NRIC / FIN / Passport', g('nric')) +
+      si('Date of Birth', dob) +
+      si('Nationality', g('nationality')) +
+      si('Mobile Number', g('mobile')) +
+      si('Email Address', g('email')) +
+      `<div class="summary-item" style="grid-column:1/-1"><div class="s-label">Home Address</div><div class="s-value">${g('address')}</div></div>`;
+    document.getElementById('summary-banking').innerHTML =
+      si('Bank Name', g('bankName')) +
+      si('Account Number', g('bankAccount')) +
+      si('Account Holder Name', g('accountName'));
+    document.getElementById('summary-emergency').innerHTML =
+      si('Contact Name', g('ecName')) +
+      si('Relationship', g('ecRelation')) +
+      si('Contact Number', g('ecPhone'));
+    const tick = '<span style="color:#27ae60;font-weight:700;">&#10003; Confirmed</span>';
+    document.getElementById('summary-decl').innerHTML =
+      si('Accuracy of Information', tick) +
+      si('PDPA Consent', tick);
+  }
+
+  async function submitForm() {
+    const btn = document.getElementById('submitBtn');
+    const errPanel = document.getElementById('submit-error');
+    const dob = g('dob') ? new Date(g('dob')).toLocaleDateString('en-SG', { day:'2-digit', month:'short', year:'numeric' }) : '';
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Submitting…';
+    errPanel.classList.remove('active');
+
+    const payload = {
+      // Personal
+      'Full Legal Name':        g('fullName'),
+      'NRIC / FIN / Passport':  g('nric'),
+      'Date of Birth':          dob,
+      'Nationality':            g('nationality'),
+      'Mobile Number':          g('mobile'),
+      'Personal Email':         g('email'),
+      'Home Address':           g('address'),
+      // Banking
+      'Bank Name':              g('bankName'),
+      'Bank Account Number':    g('bankAccount'),
+      'Account Holder Name':    g('accountName'),
+      // Emergency
+      'Emergency Contact Name':     g('ecName'),
+      'Emergency Relationship':     g('ecRelation'),
+      'Emergency Contact Number':   g('ecPhone'),
+      // Declarations
+      'Accuracy Declaration':  'Confirmed',
+      'PDPA Consent':          'Confirmed',
+      // Hidden identifier
+      '_subject': `TTP Employment Details — ${g('fullName')} (${g('nric')})`,
+    };
+
+    try {
+      const res = await fetch(FORMSPREE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.step').forEach(s => {
+          s.classList.remove('active');
+          s.classList.add('done');
+          s.querySelector('.step-num').style.background = '#27ae60';
+        });
+        document.getElementById('success-panel').classList.add('active');
+      } else {
+        throw new Error('Server error');
+      }
+    } catch (e) {
+      errPanel.classList.add('active');
+      btn.disabled = false;
+      btn.innerHTML = 'Submit to The Talent People &rarr;';
+    }
+  }
+</script>
+</body>
+</html>
